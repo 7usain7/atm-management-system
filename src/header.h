@@ -42,6 +42,7 @@ int getNextUserId(void);
 // system functions
 void createNewAcc(struct User u);
 void updateAccountInfo(struct User u);
+void checkAccountDetails(struct User u);
 void mainMenu(struct User u);
 void checkAllAccounts(struct User u);
 int getAccountFromFile(FILE *ptr, char name[50], struct Record *r);

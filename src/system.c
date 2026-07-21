@@ -197,6 +197,81 @@ void updateAccountInfo(struct User u)
     success(u);
 }
 
+void checkAccountDetails(struct User u)
+{
+    int count = 0;
+    struct RecordWithUser *list = loadAllRecords(&count);
+    int targetAccNbr;
+    int targetIndex = -1;
+
+    system("clear");
+    printf("\n\n\t\t======= Check Account Details =======\n\n");
+
+    printf("\t\tEnter account number (or 0 to cancel): ");
+    targetAccNbr = readIntInput();
+    if (targetAccNbr == 0)
+    {
+        if (list) free(list);
+        mainMenu(u);
+        return;
+    }
+
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(list[i].name, u.name) == 0 && list[i].r.accountNbr == targetAccNbr)
+        {
+            targetIndex = i;
+            break;
+        }
+    }
+
+    if (targetIndex == -1)
+    {
+        if (list) free(list);
+        stayOrReturn(0, checkAccountDetails, u);
+        return;
+    }
+
+    struct Record r = list[targetIndex].r;
+    if (list) free(list);
+
+    printf("\n\t\t_____________________\n");
+    printf("\n\t\tAccount number: %d\n", r.accountNbr);
+    printf("\t\tDeposit Date: %02d/%02d/%d\n", r.deposit.month, r.deposit.day, r.deposit.year);
+    printf("\t\tCountry: %s\n", r.country);
+    printf("\t\tPhone number: %d\n", r.phone);
+    printf("\t\tAmount deposited: $%.2f\n", r.amount);
+    printf("\t\tType Of Account: %s\n", r.accountType);
+
+    if (strcmp(r.accountType, "saving") == 0 || strcmp(r.accountType, "savings") == 0)
+    {
+        double interest = (r.amount * 0.07) / 12.0;
+        printf("\n\t\tYou will get $%.2f as interest on day %d of every month\n", interest, r.deposit.day);
+    }
+    else if (strcmp(r.accountType, "fixed01") == 0)
+    {
+        double interest = r.amount * 0.04;
+        printf("\n\t\tYou will get $%.2f as interest on %d/%d/%d\n", interest, r.deposit.month, r.deposit.day, r.deposit.year + 1);
+    }
+    else if (strcmp(r.accountType, "fixed02") == 0)
+    {
+        double interest = r.amount * 0.05 * 2.0;
+        printf("\n\t\tYou will get $%.2f as interest on %d/%d/%d\n", interest, r.deposit.month, r.deposit.day, r.deposit.year + 2);
+    }
+    else if (strcmp(r.accountType, "fixed03") == 0)
+    {
+        double interest = r.amount * 0.08 * 3.0;
+        printf("\n\t\tYou will get $%.2f as interest on %d/%d/%d\n", interest, r.deposit.month, r.deposit.day, r.deposit.year + 3);
+    }
+    else if (strcmp(r.accountType, "current") == 0)
+    {
+        printf("\n\t\tYou will not get interests because the account is of type current\n");
+    }
+
+    success(u);
+}
+
+
 void stayOrReturn(int notGood, void f(struct User u), struct User u)
 {
     int option;
