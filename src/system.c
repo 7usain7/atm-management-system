@@ -271,6 +271,121 @@ void checkAccountDetails(struct User u)
     success(u);
 }
 
+void makeTransaction(struct User u)
+{
+    int count = 0;
+    struct RecordWithUser *list = loadAllRecords(&count);
+    int targetAccNbr;
+    int targetIndex = -1;
+
+    system("clear");
+    printf("\n\n\t\t======= Make Transaction =======\n\n");
+
+    printf("\t\tEnter account number (or 0 to cancel): ");
+    targetAccNbr = readIntInput();
+    if (targetAccNbr == 0)
+    {
+        if (list) free(list);
+        mainMenu(u);
+        return;
+    }
+
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(list[i].name, u.name) == 0 && list[i].r.accountNbr == targetAccNbr)
+        {
+            targetIndex = i;
+            break;
+        }
+    }
+
+    if (targetIndex == -1)
+    {
+        if (list) free(list);
+        stayOrReturn(0, makeTransaction, u);
+        return;
+    }
+
+    // Check fixed account restriction
+    char *type = list[targetIndex].r.accountType;
+    if (strcmp(type, "fixed01") == 0 || strcmp(type, "fixed02") == 0 || strcmp(type, "fixed03") == 0)
+    {
+        printf("\n\t\t✖ Transactions are not allowed for fixed accounts!\n");
+        if (list) free(list);
+        stayOrReturn(1, makeTransaction, u);
+        return;
+    }
+
+    while (1)
+    {
+        printf("\n\t\tChoose transaction type:\n");
+        printf("\t\t[1] Deposit\n");
+        printf("\t\t[2] Withdraw\n");
+        printf("\t\t[0] Cancel and return to main menu\n");
+        printf("\n\t\tEnter choice: ");
+
+        int choice = readIntInput();
+        if (choice == 0)
+        {
+            if (list) free(list);
+            mainMenu(u);
+            return;
+        }
+        else if (choice == 1)
+        {
+            // Deposit
+            while (1)
+            {
+                printf("\n\t\tEnter amount to deposit: $");
+                char amtStr[50];
+                double depAmount = 0.0;
+                readStringInput(amtStr, sizeof(amtStr));
+                if (sscanf(amtStr, "%lf", &depAmount) == 1 && depAmount > 0)
+                {
+                    list[targetIndex].r.amount += depAmount;
+                    printf("\n\t\t✔ Deposited $%.2f. New balance: $%.2f\n", depAmount, list[targetIndex].r.amount);
+                    break;
+                }
+                printf("\t\t✖ Invalid amount! Deposit amount must be positive.\n");
+            }
+            break;
+        }
+        else if (choice == 2)
+        {
+            // Withdraw
+            while (1)
+            {
+                printf("\n\t\tEnter amount to withdraw: $");
+                char amtStr[50];
+                double withAmount = 0.0;
+                readStringInput(amtStr, sizeof(amtStr));
+                if (sscanf(amtStr, "%lf", &withAmount) == 1 && withAmount > 0)
+                {
+                    if (withAmount > list[targetIndex].r.amount)
+                    {
+                        printf("\t\t✖ You cannot withdraw $%.2f! Available balance is $%.2f.\n", withAmount, list[targetIndex].r.amount);
+                        continue;
+                    }
+                    list[targetIndex].r.amount -= withAmount;
+                    printf("\n\t\t✔ Withdrew $%.2f. New balance: $%.2f\n", withAmount, list[targetIndex].r.amount);
+                    break;
+                }
+                printf("\t\t✖ Invalid amount! Withdrawal amount must be positive.\n");
+            }
+            break;
+        }
+        else
+        {
+            printf("\n\t\t✖ Invalid choice! Please enter 1 for Deposit, 2 for Withdraw, or 0 to cancel.\n");
+        }
+    }
+
+    saveAllRecords(list, count);
+    if (list) free(list);
+
+    success(u);
+}
+
 
 void stayOrReturn(int notGood, void f(struct User u), struct User u)
 {
