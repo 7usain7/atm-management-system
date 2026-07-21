@@ -32,6 +32,9 @@ struct User
 // authentication functions
 void loginMenu(char a[50], char pass[50]);
 void registerMenu(char a[50], char pass[50]);
+int registerUser(struct User *u);
+void readStringInput(char *buffer, int size);
+int readIntInput(void);
 const char *getPassword(struct User u);
 int getUserByName(char *name, struct User *u);
 int getNextUserId(void);
