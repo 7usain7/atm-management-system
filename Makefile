@@ -1,16 +1,20 @@
-objects = src/main.o src/system.o src/auth.o
+CC = cc
+CFLAGS = -Wall -Wextra
+SRC_DIR = src
 
-atm : $(objects)
-	cc -o atm $(objects)
+SRCS = $(SRC_DIR)/main.c $(SRC_DIR)/system.c $(SRC_DIR)/auth.c
+OBJS = $(SRC_DIR)/main.o $(SRC_DIR)/system.o $(SRC_DIR)/auth.o
+TARGET = atm
 
-main.o : src/header.h
-kbd.o : src/header.h
-command.o : src/header.h
-display.o : src/header.h
-insert.o : src/header.h
-search.o : src/header.h
-files.o : src/header.h
-utils.o : src/header.h
+all: $(TARGET)
 
-clean :
-	rm -f $(objects)
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+
+$(SRC_DIR)/%.o: $(SRC_DIR)/%.c $(SRC_DIR)/header.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -f $(OBJS) $(TARGET)
+
+.PHONY: all clean

@@ -533,58 +533,72 @@ void stayOrReturn(int notGood, void f(struct User u), struct User u)
     {
         system("clear");
         printf("\n\t\t✖ Record not found!!\n");
-    invalid:
-        printf("\n\t\tEnter 0 to try again, 1 to return to main menu and 2 to exit: ");
-        option = readIntInput();
-        if (option == 0)
-            f(u);
-        else if (option == 1)
-            mainMenu(u);
-        else if (option == 2)
-            exit(0);
-        else
+        while (1)
         {
-            printf("\n\t\tInsert a valid operation!\n");
-            goto invalid;
+            printf("\n\t\tEnter 0 to try again, 1 to return to main menu, 2 to exit: ");
+            option = readIntInput();
+            if (option == 0)
+            {
+                f(u);
+                return;
+            }
+            else if (option == 1)
+            {
+                return;
+            }
+            else if (option == 2)
+            {
+                exit(0);
+            }
+            else
+            {
+                printf("\n\t\tInsert a valid operation!\n");
+            }
         }
     }
     else
     {
-        printf("\n\t\tEnter 1 to go to main menu and 0 to exit: ");
-        option = readIntInput();
-    }
-    if (option == 1)
-    {
-        system("clear");
-        mainMenu(u);
-    }
-    else
-    {
-        system("clear");
-        exit(0);
+        while (1)
+        {
+            printf("\n\t\tEnter 1 to go to main menu and 0 to exit: ");
+            option = readIntInput();
+            if (option == 1)
+            {
+                return;
+            }
+            else if (option == 0)
+            {
+                exit(0);
+            }
+            else
+            {
+                printf("\n\t\tInsert a valid operation!\n");
+            }
+        }
     }
 }
 
 void success(struct User u)
 {
+    (void)u;
     int option;
     printf("\n\t\t✔ Success!\n\n");
-invalid:
-    printf("\t\tEnter 1 to go to main menu and 0 to exit: ");
-    option = readIntInput();
-    system("clear");
-    if (option == 1)
+    while (1)
     {
-        mainMenu(u);
-    }
-    else if (option == 0)
-    {
-        exit(0);
-    }
-    else
-    {
-        printf("\n\t\tInsert a valid operation!\n");
-        goto invalid;
+        printf("\t\tEnter 1 to go to main menu and 0 to exit: ");
+        option = readIntInput();
+        if (option == 1)
+        {
+            return;
+        }
+        else if (option == 0)
+        {
+            exit(0);
+        }
+        else
+        {
+            printf("\n\t\tInsert a valid operation!\n");
+        }
     }
 }
 
