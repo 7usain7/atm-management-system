@@ -433,6 +433,98 @@ void removeAccount(struct User u)
     success(u);
 }
 
+void transferOwnership(struct User u)
+{
+    int count = 0;
+    struct RecordWithUser *list = loadAllRecords(&count);
+    int targetAccNbr;
+    int targetIndex = -1;
+
+    system("clear");
+    printf("\n\n\t\t======= Transfer Account Ownership =======\n\n");
+
+    printf("\t\tEnter account number to transfer (or 0 to cancel): ");
+    targetAccNbr = readIntInput();
+    if (targetAccNbr == 0)
+    {
+        if (list) free(list);
+        mainMenu(u);
+        return;
+    }
+
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(list[i].name, u.name) == 0 && list[i].r.accountNbr == targetAccNbr)
+        {
+            targetIndex = i;
+            break;
+        }
+    }
+
+    if (targetIndex == -1)
+    {
+        if (list) free(list);
+        stayOrReturn(0, transferOwnership, u);
+        return;
+    }
+
+    struct User recipientUser;
+    char recipientName[50];
+
+    while (1)
+    {
+        printf("\n\t\tWhich user do you want to transfer ownership to (or 0 to cancel): ");
+        readStringInput(recipientName, sizeof(recipientName));
+
+        if (strcmp(recipientName, "0") == 0)
+        {
+            if (list) free(list);
+            mainMenu(u);
+            return;
+        }
+
+        if (!getUserByName(recipientName, &recipientUser))
+        {
+            printf("\t\t✖ User '%s' does not exist!\n", recipientName);
+            continue;
+        }
+
+        if (strcmp(recipientUser.name, u.name) == 0)
+        {
+            printf("\t\t✖ You already own this account!\n");
+            continue;
+        }
+
+        int recipientAlreadyHasAcc = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (strcmp(list[i].name, recipientUser.name) == 0 && list[i].r.accountNbr == targetAccNbr)
+            {
+                recipientAlreadyHasAcc = 1;
+                break;
+            }
+        }
+
+        if (recipientAlreadyHasAcc)
+        {
+            printf("\t\t✖ User '%s' already owns an account with number %d!\n", recipientUser.name, targetAccNbr);
+            continue;
+        }
+
+        break;
+    }
+
+    // Reassign ownership
+    list[targetIndex].r.userId = recipientUser.id;
+    strcpy(list[targetIndex].name, recipientUser.name);
+
+    saveAllRecords(list, count);
+    if (list) free(list);
+
+    printf("\n\t\t✔ Account %d ownership transferred to %s!\n", targetAccNbr, recipientUser.name);
+    success(u);
+}
+
 
 void stayOrReturn(int notGood, void f(struct User u), struct User u)
 {
