@@ -57,6 +57,145 @@ int getNextRecordId(void)
     return maxId + 1;
 }
 
+struct RecordWithUser {
+    struct Record r;
+    char name[100];
+};
+
+struct RecordWithUser *loadAllRecords(int *count)
+{
+    FILE *pf = fopen(RECORDS, "r");
+    if (pf == NULL)
+    {
+        *count = 0;
+        return NULL;
+    }
+
+    int capacity = 10;
+    *count = 0;
+    struct RecordWithUser *list = malloc(capacity * sizeof(struct RecordWithUser));
+    if (!list)
+    {
+        fclose(pf);
+        return NULL;
+    }
+
+    struct Record r;
+    char name[100];
+    while (getAccountFromFile(pf, name, &r))
+    {
+        if (*count >= capacity)
+        {
+            capacity *= 2;
+            struct RecordWithUser *newList = realloc(list, capacity * sizeof(struct RecordWithUser));
+            if (!newList)
+            {
+                free(list);
+                fclose(pf);
+                return NULL;
+            }
+            list = newList;
+        }
+        list[*count].r = r;
+        strcpy(list[*count].name, name);
+        (*count)++;
+    }
+
+    fclose(pf);
+    return list;
+}
+
+int saveAllRecords(struct RecordWithUser *list, int count)
+{
+    FILE *pf = fopen(RECORDS, "w");
+    if (pf == NULL)
+        return 0;
+
+    for (int i = 0; i < count; i++)
+    {
+        struct User dummyUser;
+        dummyUser.id = list[i].r.userId;
+        strcpy(dummyUser.name, list[i].name);
+        saveAccountToFile(pf, dummyUser, list[i].r);
+    }
+
+    fclose(pf);
+    return 1;
+}
+
+void updateAccountInfo(struct User u)
+{
+    int count = 0;
+    struct RecordWithUser *list = loadAllRecords(&count);
+    int targetAccNbr;
+    int targetIndex = -1;
+
+    system("clear");
+    printf("\n\n\t\t======= Update Account Information =======\n\n");
+
+    printf("\t\tEnter account number to update (or 0 to cancel): ");
+    targetAccNbr = readIntInput();
+    if (targetAccNbr == 0)
+    {
+        if (list) free(list);
+        mainMenu(u);
+        return;
+    }
+
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(list[i].name, u.name) == 0 && list[i].r.accountNbr == targetAccNbr)
+        {
+            targetIndex = i;
+            break;
+        }
+    }
+
+    if (targetIndex == -1)
+    {
+        if (list) free(list);
+        stayOrReturn(0, updateAccountInfo, u);
+        return;
+    }
+
+    while (1)
+    {
+        printf("\n\t\tWhich field do you want to update?\n");
+        printf("\t\t[1] Phone number\n");
+        printf("\t\t[2] Country\n");
+        printf("\t\t[0] Cancel and return to main menu\n");
+        printf("\n\t\tEnter choice: ");
+
+        int choice = readIntInput();
+        if (choice == 0)
+        {
+            if (list) free(list);
+            mainMenu(u);
+            return;
+        }
+        else if (choice == 1)
+        {
+            printf("\n\t\tEnter new phone number: ");
+            list[targetIndex].r.phone = readIntInput();
+            break;
+        }
+        else if (choice == 2)
+        {
+            printf("\n\t\tEnter new country: ");
+            readStringInput(list[targetIndex].r.country, sizeof(list[targetIndex].r.country));
+            break;
+        }
+        else
+        {
+            printf("\n\t\t✖ Invalid choice! Please enter 1 for Phone number, 2 for Country, or 0 to cancel.\n");
+        }
+    }
+
+    saveAllRecords(list, count);
+    if (list) free(list);
+
+    success(u);
+}
 
 void stayOrReturn(int notGood, void f(struct User u), struct User u)
 {
@@ -64,9 +203,9 @@ void stayOrReturn(int notGood, void f(struct User u), struct User u)
     if (notGood == 0)
     {
         system("clear");
-        printf("\n✖ Record not found!!\n");
+        printf("\n\t\t✖ Record not found!!\n");
     invalid:
-        printf("\nEnter 0 to try again, 1 to return to main menu and 2 to exit: ");
+        printf("\n\t\tEnter 0 to try again, 1 to return to main menu and 2 to exit: ");
         option = readIntInput();
         if (option == 0)
             f(u);
@@ -76,13 +215,13 @@ void stayOrReturn(int notGood, void f(struct User u), struct User u)
             exit(0);
         else
         {
-            printf("Insert a valid operation!\n");
+            printf("\n\t\tInsert a valid operation!\n");
             goto invalid;
         }
     }
     else
     {
-        printf("\nEnter 1 to go to the main menu and 0 to exit: ");
+        printf("\n\t\tEnter 1 to go to main menu and 0 to exit: ");
         option = readIntInput();
     }
     if (option == 1)
@@ -100,9 +239,9 @@ void stayOrReturn(int notGood, void f(struct User u), struct User u)
 void success(struct User u)
 {
     int option;
-    printf("\n✔ Success!\n\n");
+    printf("\n\t\t✔ Success!\n\n");
 invalid:
-    printf("Enter 1 to go to the main menu and 0 to exit!\n");
+    printf("\t\tEnter 1 to go to main menu and 0 to exit: ");
     option = readIntInput();
     system("clear");
     if (option == 1)
@@ -115,7 +254,7 @@ invalid:
     }
     else
     {
-        printf("Insert a valid operation!\n");
+        printf("\n\t\tInsert a valid operation!\n");
         goto invalid;
     }
 }
@@ -160,12 +299,12 @@ void createNewAcc(struct User u)
     r.userId = u.id;
 
     system("clear");
-    printf("\t\t\t===== New record =====\n");
+    printf("\n\n\t\t======= Create New Account =======\n\n");
 
     // 1. Date Prompt
     while (1)
     {
-        printf("\nEnter today's date (mm/dd/yyyy): ");
+        printf("\t\tEnter today's date (mm/dd/yyyy): ");
         readStringInput(dateStr, sizeof(dateStr));
         if (sscanf(dateStr, "%d/%d/%d", &r.deposit.month, &r.deposit.day, &r.deposit.year) == 3)
         {
@@ -174,17 +313,17 @@ void createNewAcc(struct User u)
                 break;
             }
         }
-        printf("✖ Invalid date! Please enter a valid calendar date in mm/dd/yyyy format.\n");
+        printf("\t\t✖ Invalid date! Please enter a valid calendar date in mm/dd/yyyy format.\n");
     }
 
     // 2. Account Number & Duplicate Check
     while (1)
     {
-        printf("\nEnter the account number: ");
+        printf("\n\t\tEnter account number: ");
         r.accountNbr = readIntInput();
         if (r.accountNbr <= 0)
         {
-            printf("✖ Account number must be a positive integer!\n");
+            printf("\t\t✖ Account number must be a positive integer!\n");
             continue;
         }
 
@@ -205,8 +344,8 @@ void createNewAcc(struct User u)
 
         if (exists)
         {
-            printf("\n✖ This Account already exists for this user\n\n");
-            printf("Enter 0 to try another account number, 1 to return to main menu: ");
+            printf("\n\t\t✖ This Account already exists for this user\n\n");
+            printf("\t\tEnter 0 to try another account number, 1 to return to main menu: ");
             int opt = readIntInput();
             if (opt != 0)
             {
@@ -219,38 +358,45 @@ void createNewAcc(struct User u)
     }
 
     // 3. Country
-    printf("\nEnter the country: ");
+    printf("\n\t\tEnter country: ");
     readStringInput(r.country, sizeof(r.country));
 
     // 4. Phone Number
-    printf("\nEnter the phone number: ");
+    printf("\n\t\tEnter phone number: ");
     r.phone = readIntInput();
 
     // 5. Amount
     while (1)
     {
-        printf("\nEnter amount to deposit: $");
+        printf("\n\t\tEnter amount to deposit: $");
         char amtStr[50];
         readStringInput(amtStr, sizeof(amtStr));
         if (sscanf(amtStr, "%lf", &r.amount) == 1 && r.amount >= 0)
         {
             break;
         }
-        printf("✖ Invalid amount! Please enter a non-negative number.\n");
+        printf("\t\t✖ Invalid amount! Please enter a non-negative number.\n");
     }
 
     // 6. Type of Account with Number or Name choices
     while (1)
     {
-        printf("\nChoose the type of account:\n");
-        printf("\t[1] saving\n");
-        printf("\t[2] current\n");
-        printf("\t[3] fixed01 (for 1 year)\n");
-        printf("\t[4] fixed02 (for 2 years)\n");
-        printf("\t[5] fixed03 (for 3 years)\n");
-        printf("\n\tEnter your choice (1-5 or type name): ");
+        printf("\n\t\tChoose type of account:\n");
+        printf("\t\t[1] saving\n");
+        printf("\t\t[2] current\n");
+        printf("\t\t[3] fixed01 (for 1 year)\n");
+        printf("\t\t[4] fixed02 (for 2 years)\n");
+        printf("\t\t[5] fixed03 (for 3 years)\n");
+        printf("\t\t[0] Cancel and return to main menu\n");
+        printf("\n\t\tEnter choice (0-5 or type name): ");
 
         readStringInput(typeInput, sizeof(typeInput));
+
+        if (strcmp(typeInput, "0") == 0)
+        {
+            mainMenu(u);
+            return;
+        }
 
         if (strcmp(typeInput, "1") == 0 || strcmp(typeInput, "saving") == 0 || strcmp(typeInput, "savings") == 0)
         {
@@ -279,14 +425,14 @@ void createNewAcc(struct User u)
         }
         else
         {
-            printf("✖ Invalid account type! Please choose 1-5 or type one of the names above.\n");
+            printf("\t\t✖ Invalid account type! Please choose 0-5 or type one of the names above.\n");
         }
     }
 
     FILE *pf = fopen(RECORDS, "a");
     if (pf == NULL)
     {
-        printf("Error opening records file!\n");
+        printf("\t\tError opening records file!\n");
         return;
     }
     saveAccountToFile(pf, u, r);

@@ -41,11 +41,14 @@ int getNextUserId(void);
 
 // system functions
 void createNewAcc(struct User u);
+void updateAccountInfo(struct User u);
 void mainMenu(struct User u);
 void checkAllAccounts(struct User u);
 int getAccountFromFile(FILE *ptr, char name[50], struct Record *r);
 void saveAccountToFile(FILE *ptr, struct User u, struct Record r);
 int getNextRecordId(void);
 int isValidDate(int month, int day, int year);
+void stayOrReturn(int notGood, void f(struct User u), struct User u);
+void success(struct User u);
 void initMenu(struct User *u);
 

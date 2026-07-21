@@ -27,7 +27,7 @@ void readStringInput(char *buffer, int size) {
         break;
       }
     }
-    printf("\n\t\t\t\t✖ Input cannot be empty! Please try again: ");
+    printf("\n\t\t✖ Input cannot be empty! Please try again: ");
   }
 }
 
@@ -54,7 +54,8 @@ void loginMenu(char a[50], char pass[50])
   struct termios oflags, nflags;
 
   system("clear");
-  printf("\n\n\n\t\t\t\t   Bank Management System\n\t\t\t\t\t User Login:\n\n\t\t\t\tEnter username:");
+  printf("\n\n\t\t======= User Login =======\n\n");
+  printf("\t\tEnter username: ");
 
   readStringInput(a, 50);
 
@@ -68,7 +69,7 @@ void loginMenu(char a[50], char pass[50])
     perror("tcsetattr");
     return exit(1);
   }
-  printf("\n\n\t\t\t\tEnter the password to login:");
+  printf("\n\t\tEnter password: ");
   readStringInput(pass, 50);
 
   // restore terminal
@@ -85,12 +86,13 @@ int registerUser(struct User *u) {
   char pass[50];
 
   system("clear");
-  printf("\n\n\n\t\t\t\t   Bank Management System\n\t\t\t\t\t User Registration\n\n\t\t\t\tEnter username:");
+  printf("\n\n\t\t======= User Registration =======\n\n");
+  printf("\t\tEnter username: ");
 
   readStringInput(name, 50);
 
   if (getUserByName(name, &existingUser)) {
-    printf("\n\t\t\t\t✖ User already exists!\n");
+    printf("\n\t\t✖ User already exists!\n");
     return 0;
   }
 
@@ -104,7 +106,7 @@ int registerUser(struct User *u) {
     perror("tcsetattr");
     exit(1);
   }
-  printf("\n\n\t\t\t\tEnter password:");
+  printf("\n\t\tEnter password: ");
   readStringInput(pass, 50);
 
   // restore terminal
@@ -115,7 +117,7 @@ int registerUser(struct User *u) {
 
   FILE *fp = fopen(USERS, "a");
   if (fp == NULL) {
-    printf("Error opening users file!\n");
+    printf("\n\t\tError opening users file!\n");
     return 0;
   }
 
@@ -127,7 +129,7 @@ int registerUser(struct User *u) {
   strcpy(u->name, name);
   strcpy(u->password, pass);
 
-  printf("\n\t\t\t\t✔ Registration successful!\n");
+  printf("\n\t\t✔ Registration successful!\n");
   return 1;
 }
 
