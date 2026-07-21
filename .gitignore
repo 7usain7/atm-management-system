@@ -1,3 +1,8 @@
+# Executables and Object Files
+atm
+*.o
+src/*.o
+
 # Sensitive configuration
 .env
 .env.*
@@ -65,10 +70,6 @@ build/
 out/
 target/
 obj/
-.next/
-.nuxt/
-.expo/
-coverage/
 
 # Logs and temporary files
 *.log
@@ -78,16 +79,12 @@ temp/
 .cache/
 
 # Editors and operating systems
-.vscode/
-.idea/
 .DS_Store
 Thumbs.db
 *.swp
 *.swo
-
-# Environment and sensitive configuration
-secret.*
-
+.vscode/
+.idea/
 # Requirements
 requirements.md
 audit.md
