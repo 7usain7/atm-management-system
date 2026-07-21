@@ -386,6 +386,53 @@ void makeTransaction(struct User u)
     success(u);
 }
 
+void removeAccount(struct User u)
+{
+    int count = 0;
+    struct RecordWithUser *list = loadAllRecords(&count);
+    int targetAccNbr;
+    int targetIndex = -1;
+
+    system("clear");
+    printf("\n\n\t\t======= Remove Existing Account =======\n\n");
+
+    printf("\t\tEnter account number to remove (or 0 to cancel): ");
+    targetAccNbr = readIntInput();
+    if (targetAccNbr == 0)
+    {
+        if (list) free(list);
+        mainMenu(u);
+        return;
+    }
+
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(list[i].name, u.name) == 0 && list[i].r.accountNbr == targetAccNbr)
+        {
+            targetIndex = i;
+            break;
+        }
+    }
+
+    if (targetIndex == -1)
+    {
+        if (list) free(list);
+        stayOrReturn(0, removeAccount, u);
+        return;
+    }
+
+    for (int i = targetIndex; i < count - 1; i++)
+    {
+        list[i] = list[i + 1];
+    }
+    count--;
+
+    saveAllRecords(list, count);
+    if (list) free(list);
+
+    success(u);
+}
+
 
 void stayOrReturn(int notGood, void f(struct User u), struct User u)
 {
