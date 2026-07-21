@@ -46,5 +46,6 @@ void checkAllAccounts(struct User u);
 int getAccountFromFile(FILE *ptr, char name[50], struct Record *r);
 void saveAccountToFile(FILE *ptr, struct User u, struct Record r);
 int getNextRecordId(void);
+int isValidDate(int month, int day, int year);
 void initMenu(struct User *u);
 
